@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ * =========================================================================
+ *  PROYECTO:     MelodyPlay - Reproductor de Musica Android
+ *  AUTOR:        Jose Francisco Ramos Espinosa
+ *  DESCRIPCION:  Tema visual de la app. Usa Material 3 con modo dia/noche
+ *                automatico y barra de estado transparente.
+ * =========================================================================
+-->
+<resources>
+    <style name="Theme.MelodyPlay" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Color principal de la app -->
+        <item name="colorPrimary">#6750A4</item>
+        <!-- Color del texto sobre el boton principal -->
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <!-- Color secundario -->
+        <item name="colorSecondary">#625B71</item>
+        <!-- Barra de estado transparente -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+    </style>
+</resources>
