@@ -1,0 +1,39 @@
+// =========================================================================
+//  PROYECTO:     MelodyPlay - Reproductor de Musica Android
+//  AUTOR:        Jose Francisco Ramos Espinosa
+//  VERSIÓN:      2.0
+//  DESCRIPCION:  Configuracion principal del proyecto Gradle.
+//                Define las versiones de Kotlin y del plugin de Android.
+// =========================================================================
+
+buildscript {
+    // Version de Kotlin usada en todo el proyecto
+    ext.kotlin_version = '1.9.22'
+
+    // Repositorios donde Gradle busca las herramientas de compilacion
+    repositories {
+        google()        // Librerias oficiales de Android
+        mavenCentral()  // Librerias de codigo abierto
+    }
+
+    // Herramientas necesarias para compilar la app
+    dependencies {
+        // Plugin de Android (compila el proyecto)
+        classpath 'com.android.tools.build:gradle:8.2.2'
+        // Plugin de Kotlin (soporta el lenguaje Kotlin)
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+    }
+}
+
+// Repositorios disponibles para todos los modulos
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+// Tarea para limpiar la carpeta de compilacion
+task clean(type: Delete) {
+    delete rootProject.buildDir
+}
