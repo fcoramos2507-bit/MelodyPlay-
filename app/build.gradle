@@ -1,0 +1,67 @@
+// =========================================================================
+//  PROYECTO:     MelodyPlay - Reproductor de Musica Android
+//  AUTOR:        Jose Francisco Ramos Espinosa
+//  VERSIÓN:      2.0
+//  DESCRIPCION:  Configuracion del modulo 'app'. Define el SDK,
+//                las dependencias y las caracteristicas de compilacion.
+// =========================================================================
+
+plugins {
+    id 'com.android.application'      // Plugin de aplicacion Android
+    id 'org.jetbrains.kotlin.android' // Plugin de Kotlin
+}
+
+android {
+    // Identificador del paquete
+    namespace 'com.melodyplay.app'
+    // Version del SDK con la que se compila
+    compileSdk 34
+
+    // Configuracion por defecto de la app
+    defaultConfig {
+        applicationId "com.melodyplay.app"  // ID unico de la app
+        minSdk 21          // Android 5.0 Lollipop (minimo soportado)
+        targetSdk 34       // Android 14 (version objetivo)
+        versionCode 1      // Codigo de version (entero)
+        versionName "2.0"  // Nombre visible de la version
+    }
+
+    // Habilita ViewBinding (acceso seguro a las vistas XML)
+    buildFeatures {
+        viewBinding true
+    }
+
+    // Compatibilidad con Java 17
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    // Configuracion de Kotlin para JVM 17
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
+    // Tipos de compilacion (debug y release)
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+// Librerias externas que usa el proyecto
+dependencies {
+    implementation 'androidx.core:core-ktx:1.12.0'              // Extensiones Kotlin de AndroidX
+    implementation 'androidx.appcompat:appcompat:1.6.1'         // Compatibilidad con versiones antiguas
+    implementation 'com.google.android.material:material:1.11.0'// Material Design 3 (interfaz)
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4' // Disenos flexibles
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0' // ViewModel (MVVM)
+    implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.7.0'  // LiveData (observables)
+    implementation 'androidx.fragment:fragment-ktx:1.6.2'       // Soporte de Fragments
+    implementation 'androidx.media:media:1.7.0'                 // MediaSession (Bluetooth/Auto)
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'   // Listas eficientes
+    implementation 'androidx.palette:palette-ktx:1.0.0'         // Colores dinamicos de portada
+    implementation 'com.github.bumptech.glide:glide:4.16.0'     // Carga de imagenes
+}
