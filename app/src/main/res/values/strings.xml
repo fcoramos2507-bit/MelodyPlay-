@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ * =========================================================================
+ *  PROYECTO:     MelodyPlay - Reproductor de Musica Android
+ *  AUTOR:        Jose Francisco Ramos Espinosa
+ *  DESCRIPCION:  Cadena de texto de la aplicacion (nombre visible).
+ * =========================================================================
+-->
+<resources>
+    <string name="app_name">MelodyPlay</string>
+</resources>
