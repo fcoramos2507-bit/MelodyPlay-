@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ * =========================================================================
+ *  PROYECTO:     MelodyPlay - Reproductor de Musica Android
+ *  AUTOR:        Jose Francisco Ramos Espinosa
+ *  DESCRIPCION:  Paleta de colores base de la interfaz (Material Design 3).
+ * =========================================================================
+-->
+<resources>
+    <!-- Color del texto principal sobre la superficie -->
+    <color name="on_surface">#1C1B1F</color>
+    <!-- Color del texto secundario -->
+    <color name="on_surface_variant">#49454F</color>
+    <!-- Color de fondo por defecto -->
+    <color name="surface_default">#FFFBFE</color>
+    <!-- Color primario (morado) -->
+    <color name="primary">#6750A4</color>
+</resources>
