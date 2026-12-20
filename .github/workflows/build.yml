@@ -2,8 +2,9 @@
 #  PROYECTO:     MelodyPlay - Reproductor de Musica Android
 #  ARCHIVO:      .github/workflows/build.yml
 #  AUTOR:        Jose Francisco Ramos Espinosa
-#  DESCRIPCION:  Pipeline de GitHub Actions. Al subir este archivo, un
-#                servidor en la nube compila el proyecto y genera el APK.
+#  DESCRIPCION:  Pipeline GitHub Actions. Usa el Android SDK PREINSTALADO
+#                del runner ubuntu-latest (evita la accion setup-android
+#                que fallaba). Compila el APK debug y lo publica.
 # =========================================================================
 name: Build MelodyPlay APK
 
@@ -16,32 +17,23 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      # 1. Descarga el codigo del repositorio
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # 2. Instala Java 17 (requerido por AGP 8.x)
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
 
-      # 3. Instala el Android SDK
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      # 4. Instala Gradle 8.2 (compatible con AGP 8.2.2)
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.2'
 
-      # 5. Compila el APK de depuracion
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon
 
-      # 6. Publica el APK como descargable
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
