@@ -1,0 +1,6 @@
+<!-- PROYECTO: MelodyPlay | AUTOR: Jose Francisco Ramos Espinosa -->
+<!-- Fondo de los botones de preset del ecualizador -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#EADDFF" />
+    <corners android:radius="16dp" />
+</shape>
