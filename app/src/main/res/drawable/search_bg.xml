@@ -1,0 +1,6 @@
+<!-- PROYECTO: MelodyPlay | AUTOR: Jose Francisco Ramos Espinosa -->
+<!-- Fondo del campo de busqueda -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#F0F0F0" />
+    <corners android:radius="24dp" />
+</shape>
