@@ -1,0 +1,5 @@
+<!-- PROYECTO: MelodyPlay | AUTOR: Jose Francisco Ramos Espinosa -->
+<!-- Fondo circular para el boton play -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/primary" />
+</shape>
