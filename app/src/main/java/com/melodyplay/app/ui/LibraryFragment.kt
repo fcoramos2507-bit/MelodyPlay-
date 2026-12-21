@@ -2,10 +2,9 @@
  * =========================================================================
  *  PROYECTO:     MelodyPlay - Reproductor de Musica Android
  *  ARCHIVO:      LibraryFragment.kt
- *  AUTOR:        Jose Francisco Ramos Espinosa
- *  VERSION:      2.0
- *  DESCRIPCION:  Fragment de la Biblioteca. Lista las canciones y filtra
- *                en tiempo real desde el campo de busqueda.
+ *  AUTOR:        jfcore
+ *  DESCRIPCION:  Biblioteca con buscador en tiempo real y boton de regreso
+ *                al menu inicial (Home).
  * =========================================================================
  */
 package com.melodyplay.app.ui
@@ -20,10 +19,10 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.melodyplay.app.MainActivity
+import com.melodyplay.app.R
 import com.melodyplay.app.databinding.FragmentLibraryBinding
 import com.melodyplay.app.viewmodel.MusicViewModel
 
-/** Muestra la biblioteca de canciones con buscador. */
 class LibraryFragment : Fragment() {
 
     private var _binding: FragmentLibraryBinding? = null
@@ -40,7 +39,10 @@ class LibraryFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Al tocar una cancion, se reproduce y se abre el reproductor
+        binding.btnBack.setOnClickListener {
+            (activity as MainActivity).replaceFragment(HomeFragment())
+        }
+
         val adapter = SongAdapter { song ->
             viewModel.playSong(song)
             (activity as MainActivity).replaceFragment(PlayerFragment())
@@ -49,16 +51,14 @@ class LibraryFragment : Fragment() {
         binding.recyclerView.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerView.adapter = adapter
 
-        // Buscador con filtro en tiempo real
         binding.etSearch.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {
                 viewModel.searchSongs(s?.toString() ?: "")
             }
             override fun afterTextChanged(s: Editable?) {}
         })
 
-        // Observa la lista filtrada y actualiza la UI
         viewModel.filteredSongs.observe(viewLifecycleOwner) { songs ->
             adapter.submitList(songs)
             binding.emptyView.visibility = if (songs.isEmpty()) View.VISIBLE else View.GONE
