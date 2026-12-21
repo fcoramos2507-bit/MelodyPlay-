@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ * =========================================================================
+ *  PROYECTO:     MelodyPlay - Reproductor de Musica Android
+ *  ARCHIVO:      logo_jfcore.xml
+ *  AUTOR:        jfcore
+ *  DESCRIPCION:  Marca de audio (barras de onda + boton play) en color
+ *                morado claro para resaltar sobre fondos oscuros.
+ * =========================================================================
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="64dp"
+    android:viewportWidth="120"
+    android:viewportHeight="40">
+
+    <!-- Barras de onda de audio -->
+    <path android:fillColor="#BB86FC"
+        android:pathData="M6,16 h4 v8 h-4 z" />
+    <path android:fillColor="#BB86FC"
+        android:pathData="M16,10 h4 v20 h-4 z" />
+    <path android:fillColor="#BB86FC"
+        android:pathData="M26,6 h4 v28 h-4 z" />
+    <path android:fillColor="#D0BCFF"
+        android:pathData="M36,12 h4 v16 h-4 z" />
+
+    <!-- Circulo con boton play (la "o" de jfcore) -->
+    <path android:fillColor="#00000000"
+        android:strokeColor="#BB86FC"
+        android:strokeWidth="2.5"
+        android:pathData="M78,20 m-12,0 a12,12 0 1,0 24,0 a12,12 0 1,0 -24,0" />
+    <path android:fillColor="#BB86FC"
+        android:pathData="M75,14 L85,20 L75,26 Z" />
+</vector>
