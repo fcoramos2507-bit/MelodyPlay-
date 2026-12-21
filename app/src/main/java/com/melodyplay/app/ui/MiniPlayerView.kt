@@ -20,7 +20,6 @@ import com.melodyplay.app.R
 import com.melodyplay.app.data.Song
 import com.melodyplay.app.databinding.ViewMiniPlayerBinding
 
-/** MiniPlayer fijo en la parte inferior de la pantalla. */
 class MiniPlayerView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
 ) : ConstraintLayout(context, attrs) {
@@ -32,7 +31,6 @@ class MiniPlayerView @JvmOverloads constructor(
         elevation = 8f
     }
 
-    /** Refresca la informacion mostrada segun la cancion y su estado. */
     fun updateSong(song: Song?, isPlaying: Boolean) {
         song ?: return
         binding.tvTitle.text = song.title
