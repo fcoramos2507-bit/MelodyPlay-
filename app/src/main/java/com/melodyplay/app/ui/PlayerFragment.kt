@@ -174,7 +174,7 @@ class PlayerFragment : Fragment() {
     /** Muestra la linea de letra correspondiente a la posicion actual. */
     private fun updateLyrics(positionMs: Int) {
         val lines = viewModel.lyrics.value ?: return
-        val index = LrcParser.getCurrentLine(lines, positionMs)
+        val index = LrcParser.getCurrentLine(lines, positionMs.toLong())
         binding.tvLyrics.text = if (index >= 0) lines[index].text else "♪ Sin letra disponible ♪"
     }
 
