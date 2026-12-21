@@ -24,7 +24,7 @@ class MiniPlayerView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
 ) : ConstraintLayout(context, attrs) {
 
-    private val binding = ViewMiniPlayerBinding.inflate(LayoutInflater.from(context), this, true)
+    private val binding = ViewMiniPlayerBinding.inflate(LayoutInflater.from(context), this)
 
     init {
         background = context.getDrawable(R.drawable.mini_player_bg)
