@@ -2,12 +2,10 @@
  * =========================================================================
  *  PROYECTO:     MelodyPlay - Reproductor de Musica Android
  *  ARCHIVO:      PlayerFragment.kt
- *  AUTOR:        Jose Francisco Ramos Espinosa
- *  VERSION:      2.0
- *  DESCRIPCION:  Fragment del reproductor completo. Muestra portada,
- *                metadatos, letra sincronizada, barra de progreso,
- *                controles (shuffle/prev/play/next/repeat), volumen y
- *                colores dinamicos extraidos de la portada (Palette).
+ *  AUTOR:        jfcore
+ *  DESCRIPCION:  Reproductor completo con todos los controles: play/pause,
+ *                anterior, siguiente, shuffle, repeat, barra de progreso,
+ *                volumen, ecualizador y regreso al Home.
  * =========================================================================
  */
 package com.melodyplay.app.ui
@@ -19,26 +17,18 @@ import android.view.ViewGroup
 import android.widget.SeekBar
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import androidx.palette.graphics.Palette
 import com.bumptech.glide.Glide
-import com.bumptech.glide.load.resource.bitmap.RoundedCorners
-import com.bumptech.glide.request.RequestOptions
 import com.melodyplay.app.MainActivity
 import com.melodyplay.app.R
-import com.melodyplay.app.data.LrcParser
 import com.melodyplay.app.databinding.FragmentPlayerBinding
-import com.melodyplay.app.service.RepeatMode
 import com.melodyplay.app.viewmodel.MusicViewModel
 
-/** Reproductor de musica a pantalla completa. */
 class PlayerFragment : Fragment() {
 
     private var _binding: FragmentPlayerBinding? = null
     private val binding get() = _binding!!
     private val viewModel: MusicViewModel by activityViewModels()
-
-    // Evita que la barra salte mientras el usuario la arrastra
-    private var userIsSeeking = false
+    private var isUserSeeking = false
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -50,32 +40,52 @@ class PlayerFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // ==================== LISTENERS DE BOTONES ====================
-        binding.btnPlay.setOnClickListener { viewModel.togglePlayPause() }
-        binding.btnNext.setOnClickListener { viewModel.next() }
-        binding.btnPrevious.setOnClickListener { viewModel.previous() }
-        binding.btnShuffle.setOnClickListener { viewModel.toggleShuffle() }
-        binding.btnRepeat.setOnClickListener { viewModel.cycleRepeatMode() }
+        // Flecha atras -> Home
         binding.btnBack.setOnClickListener {
-            (activity as MainActivity).replaceFragment(LibraryFragment())
+            (activity as MainActivity).replaceFragment(HomeFragment())
         }
+
+        // Ecualizador
         binding.btnEqualizer.setOnClickListener {
             (activity as MainActivity).replaceFragment(EqualizerFragment())
         }
 
-        // ==================== BARRA DE PROGRESO ====================
+        // Play/Pause
+        binding.btnPlay.setOnClickListener {
+            viewModel.togglePlayPause()
+        }
+
+        // Anterior
+        binding.btnPrevious.setOnClickListener {
+            viewModel.playPrevious()
+        }
+
+        // Siguiente
+        binding.btnNext.setOnClickListener {
+            viewModel.playNext()
+        }
+
+        // Shuffle
+        binding.btnShuffle.setOnClickListener {
+            viewModel.toggleShuffle()
+        }
+
+        // Repeat
+        binding.btnRepeat.setOnClickListener {
+            viewModel.toggleRepeat()
+        }
+
+        // Barra de progreso
         binding.seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                if (fromUser) binding.tvCurrentTime.text = formatTime(progress)
-            }
-            override fun onStartTrackingTouch(seekBar: SeekBar?) { userIsSeeking = true }
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {}
+            override fun onStartTrackingTouch(seekBar: SeekBar?) { isUserSeeking = true }
             override fun onStopTrackingTouch(seekBar: SeekBar?) {
-                seekBar?.let { viewModel.seek(it.progress) }
-                userIsSeeking = false
+                isUserSeeking = false
+                seekBar?.progress?.let { viewModel.seekTo(it.toLong() * 1000) }
             }
         })
 
-        // ==================== CONTROL DE VOLUMEN ====================
+        // Volumen
         binding.seekVolume.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 if (fromUser) viewModel.setVolume(progress)
@@ -84,104 +94,64 @@ class PlayerFragment : Fragment() {
             override fun onStopTrackingTouch(seekBar: SeekBar?) {}
         })
 
-        // ==================== OBSERVADORES (LiveData) ====================
-
-        // Cancion actual: titulo, artista, album y portada
+        // Observar cancion actual
         viewModel.currentSong.observe(viewLifecycleOwner) { song ->
             song ?: return@observe
             binding.tvTitle.text = song.title
             binding.tvArtist.text = song.artist
             binding.tvAlbum.text = song.album
-            val opts = RequestOptions().transform(RoundedCorners(24))
-            Glide.with(this).load(song.albumArtUri).apply(opts)
+
+            Glide.with(this)
+                .load(song.albumArtUri)
                 .placeholder(R.drawable.ic_music_note)
                 .into(binding.ivAlbumArt)
-        }
 
-        // Estado play/pause: cambia el icono del boton
-        viewModel.isPlaying.observe(viewLifecycleOwner) { playing ->
-            binding.btnPlay.setImageResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play)
-        }
-
-        // Posicion actual: mueve la barra y refresca la letra
-        viewModel.position.observe(viewLifecycleOwner) { pos ->
-            if (!userIsSeeking) {
-                binding.seekBar.progress = pos
-                binding.tvCurrentTime.text = formatTime(pos)
-            }
-            updateLyrics(pos)
-        }
-
-        // Duracion total: define el maximo de la barra
-        viewModel.duration.observe(viewLifecycleOwner) { dur ->
-            binding.seekBar.max = dur
-            binding.tvTotalTime.text = formatTime(dur)
-        }
-
-        // Modo aleatorio: atenua el boton si esta apagado
-        viewModel.shuffleEnabled.observe(viewLifecycleOwner) { enabled ->
-            binding.btnShuffle.alpha = if (enabled) 1f else 0.5f
-        }
-
-        // Modo repeticion: cambia icono y opacidad
-        viewModel.repeatMode.observe(viewLifecycleOwner) { mode ->
-            when (mode) {
-                RepeatMode.OFF -> {
-                    binding.btnRepeat.setImageResource(R.drawable.ic_repeat)
-                    binding.btnRepeat.alpha = 0.5f
-                }
-                RepeatMode.ALL -> {
-                    binding.btnRepeat.setImageResource(R.drawable.ic_repeat)
-                    binding.btnRepeat.alpha = 1f
-                }
-                RepeatMode.ONE -> {
-                    binding.btnRepeat.setImageResource(R.drawable.ic_repeat_one)
-                    binding.btnRepeat.alpha = 1f
-                }
+            // Duracion total
+            if (song.duration > 0) {
+                binding.tvTotalTime.text = formatTime(song.duration)
+                binding.seekBar.max = (song.duration / 1000).toInt()
             }
         }
 
-        // Portada -> extrae color dominante con Palette y pinta el fondo
-        viewModel.albumArtBitmap.observe(viewLifecycleOwner) { bmp ->
-            if (bmp != null) {
-                Palette.from(bmp).generate { palette ->
-                    val vibrant = palette?.getVibrantColor(0xFF6750A4.toInt()) ?: 0xFF6750A4.toInt()
-                    binding.root.setBackgroundColor(vibrant)
-                    binding.tvTitle.setTextColor(
-                        palette?.getLightVibrantColor(0xFFFFFFFF.toInt()) ?: 0xFFFFFFFF.toInt()
-                    )
-                    binding.tvArtist.setTextColor(
-                        palette?.getLightVibrantColor(0xDDFFFFFF.toInt()) ?: 0xDDFFFFFF.toInt()
-                    )
-                }
-            } else {
-                binding.root.setBackgroundColor(resources.getColor(R.color.surface_default, null))
+        // Observar posicion (actualiza barra y tiempo)
+        viewModel.position.observe(viewLifecycleOwner) { positionMs ->
+            if (!isUserSeeking) {
+                binding.seekBar.progress = (positionMs / 1000).toInt()
+                binding.tvCurrentTime.text = formatTime(positionMs)
             }
         }
 
-        // Volumen del sistema
+        // Observar estado play/pause
+        viewModel.isPlaying.observe(viewLifecycleOwner) { isPlaying ->
+            binding.btnPlay.setImageResource(
+                if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play
+            )
+        }
+
+        // Observar volumen maximo
+        viewModel.maxVolume.observe(viewLifecycleOwner) { maxVol ->
+            binding.seekVolume.max = maxVol
+        }
+
+        // Observar volumen actual
         viewModel.volume.observe(viewLifecycleOwner) { vol ->
-            binding.seekVolume.max = viewModel.maxVolume.value ?: 15
             binding.seekVolume.progress = vol
         }
 
-        // Letra sincronizada
-        viewModel.lyrics.observe(viewLifecycleOwner) {
-            updateLyrics(viewModel.position.value ?: 0)
+        // Observar shuffle/repeat
+        viewModel.isShuffle.observe(viewLifecycleOwner) { shuffle ->
+            binding.btnShuffle.alpha = if (shuffle) 1f else 0.5f
+        }
+        viewModel.repeatMode.observe(viewLifecycleOwner) { mode ->
+            binding.btnRepeat.alpha = if (mode != null && mode != RepeatMode.OFF) 1f else 0.5f
         }
     }
 
-    /** Muestra la linea de letra correspondiente a la posicion actual. */
-    private fun updateLyrics(positionMs: Int) {
-        val lines = viewModel.lyrics.value ?: return
-        val index = LrcParser.getCurrentLine(lines, positionMs.toLong())
-        binding.tvLyrics.text = if (index >= 0) lines[index].text else "♪ Sin letra disponible ♪"
-    }
-
-    /** Convierte milisegundos a formato mm:ss. */
-    private fun formatTime(ms: Int): String {
-        val totalSec = ms / 1000
-        return String.format("%02d:%02d", totalSec / 60, totalSec % 60)
+    private fun formatTime(ms: Long): String {
+        val totalSeconds = ms / 1000
+        val minutes = totalSeconds / 60
+        val seconds = totalSeconds % 60
+        return String.format("%02d:%02d", minutes, seconds)
     }
 
     override fun onDestroyView() {
