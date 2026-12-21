@@ -3,8 +3,8 @@
  *  PROYECTO:     MelodyPlay - Reproductor de Musica Android
  *  ARCHIVO:      FileExplorerAdapter.kt
  *  AUTOR:        jfcore
- *  DESCRIPCION:  Adapter para mostrar carpetas y archivos de audio en el
- *                explorador de archivos.
+ *  DESCRIPCION:  Adapter del explorador. Muestra icono de carpeta o nota
+ *                musical segun el tipo de archivo.
  * =========================================================================
  */
 package com.melodyplay.app.ui
@@ -14,6 +14,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.melodyplay.app.R
 import com.melodyplay.app.databinding.ItemFileExplorerBinding
 import java.io.File
 
@@ -38,9 +39,13 @@ class FileExplorerAdapter(
 
         fun bind(file: File) {
             binding.tvName.text = file.name
-            binding.tvName.setTextColor(
-                if (file.isDirectory) 0xFFBB86FC.toInt() else 0xFFE6E1E5.toInt()
-            )
+            if (file.isDirectory) {
+                binding.ivIcon.setImageResource(R.drawable.ic_folder)
+                binding.tvName.setTextColor(0xFFBB86FC.toInt())
+            } else {
+                binding.ivIcon.setImageResource(R.drawable.ic_music_note)
+                binding.tvName.setTextColor(0xFFE6E1E5.toInt())
+            }
             binding.root.setOnClickListener {
                 if (file.isDirectory) {
                     onFolderClick(file)
