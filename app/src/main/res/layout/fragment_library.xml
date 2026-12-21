@@ -2,9 +2,10 @@
 <!--
  * =========================================================================
  *  PROYECTO:     MelodyPlay - Reproductor de Musica Android
- *  AUTOR:        Jose Francisco Ramos Espinosa
- *  DESCRIPCION:  Layout de la Biblioteca. Muestra el titulo, el contador
- *                de canciones, la barra de busqueda y la lista (RecyclerView).
+ *  ARCHIVO:      fragment_library.xml
+ *  AUTOR:        jfcore
+ *  DESCRIPCION:  Biblioteca en modo oscuro con flecha de regreso al Home,
+ *                buscador y lista de canciones.
  * =========================================================================
 -->
 <androidx.constraintlayout.widget.ConstraintLayout
@@ -12,9 +13,21 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#121212"
     android:padding="16dp">
 
-    <!-- Encabezado de la seccion -->
+    <ImageButton
+        android:id="@+id/btnBack"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:padding="8dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:src="@drawable/ic_arrow_back"
+        android:tint="#E6E1E5"
+        android:contentDescription="Regresar"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
     <TextView
         android:id="@+id/tvHeader"
         android:layout_width="match_parent"
@@ -22,35 +35,35 @@
         android:text="Mi Biblioteca"
         android:textSize="28sp"
         android:textStyle="bold"
-        android:textColor="@color/on_surface"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:textColor="#FFFFFF"
+        android:layout_marginTop="4dp"
+        app:layout_constraintTop_toBottomOf="@id/btnBack" />
 
-    <!-- Contador de canciones encontradas -->
     <TextView
         android:id="@+id/tvCount"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="0 canciones"
         android:textSize="14sp"
-        android:textColor="@color/on_surface_variant"
+        android:textColor="#938F99"
         android:layout_marginTop="4dp"
         app:layout_constraintTop_toBottomOf="@id/tvHeader" />
 
-    <!-- Campo de busqueda en tiempo real -->
     <EditText
         android:id="@+id/etSearch"
         android:layout_width="match_parent"
         android:layout_height="48dp"
-        android:hint="Buscar canciones, artistas, albumes..."
+        android:hint="Buscar canciones, artistas, albums..."
         android:background="@drawable/search_bg"
         android:paddingHorizontal="16dp"
         android:drawableStart="@drawable/ic_search"
         android:drawablePadding="8dp"
         android:inputType="text"
+        android:textColor="#FFFFFF"
+        android:textColorHint="#938F99"
         android:layout_marginTop="12dp"
         app:layout_constraintTop_toBottomOf="@id/tvCount" />
 
-    <!-- Lista scrolleable de canciones -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerView"
         android:layout_width="match_parent"
@@ -59,12 +72,12 @@
         app:layout_constraintTop_toBottomOf="@id/etSearch"
         app:layout_constraintBottom_toBottomOf="parent" />
 
-    <!-- Mensaje cuando no hay resultados -->
     <TextView
         android:id="@+id/emptyView"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="No se encontraron canciones"
+        android:textColor="#CAC4D0"
         android:visibility="gone"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
