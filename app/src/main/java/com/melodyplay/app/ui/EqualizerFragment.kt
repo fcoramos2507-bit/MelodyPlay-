@@ -97,7 +97,7 @@ class EqualizerFragment : Fragment() {
             tv.setOnClickListener {
                 if (numBands > 0 && range != null) {
                     val min = range[0].toInt()
-                    for (i in 0 until min(levels.size, numBands.toInt())) {
+                    for (i in 0 until minOf(levels.size, numBands.toInt())) {
                         val level = levels[i].toInt()
                         viewModel.setEqualizerBand(i.toShort(), level.toShort())
                         if (i < bandSeekBars.size) {
