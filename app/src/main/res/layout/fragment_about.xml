@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ * =========================================================================
+ *  PROYECTO:     MelodyPlay - Reproductor de Musica Android
+ *  ARCHIVO:      fragment_about.xml
+ *  AUTOR:        jfcore
+ *  DESCRIPCION:  Pantalla "Acerca de" en modo oscuro con logo, version,
+ *                autor y lista de caracteristicas de la app.
+ * =========================================================================
+-->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#121212"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:padding="28dp">
+
+        <!-- Flecha de regreso -->
+        <ImageButton
+            android:id="@+id/btnBack"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_gravity="start"
+            android:padding="8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_arrow_back"
+            android:tint="#E6E1E5"
+            android:contentDescription="Regresar" />
+
+        <!-- Logo grande -->
+        <ImageView
+            android:layout_width="220dp"
+            android:layout_height="74dp"
+            android:layout_marginTop="8dp"
+            android:src="@drawable/logo_jfcore"
+            android:scaleType="fitCenter"
+            android:contentDescription="Logo jfcore" />
+
+        <!-- Nombre app -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="MelodyPlay"
+            android:textSize="30sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF" />
+
+        <!-- Version -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Versión 2.0"
+            android:textSize="16sp"
+            android:textColor="#BB86FC" />
+
+        <!-- Autor -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Desarrollado por jfcore"
+            android:textSize="14sp"
+            android:textColor="#CAC4D0" />
+
+        <!-- Separador -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="24dp"
+            android:background="#2A2730" />
+
+        <!-- Titulo caracteristicas -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="start"
+            android:text="Características"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="#E6E1E5" />
+
+        <!-- Lista de caracteristicas -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:lineSpacingExtra="8dp"
+            android:textColor="#CAC4D0"
+            android:textSize="15sp"
+            android:text="• Reproducción en segundo plano\n• Ecualizador de 5 bandas con presets\n• Letra sincronizada (archivos .lrc)\n• Controles por Bluetooth y auriculares\n• Mini player persistente\n• Búsqueda instantánea en tu biblioteca\n• Compatible con memoria interna y Micro SD" />
+
+        <!-- Copyright al pie -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:text="© 2026 jfcore · Audio Tech\nTodos los derechos reservados"
+            android:textSize="12sp"
+            android:textColor="#938F99"
+            android:gravity="center" />
+    </LinearLayout>
+</ScrollView>
