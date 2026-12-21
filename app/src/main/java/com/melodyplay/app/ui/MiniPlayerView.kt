@@ -1,4 +1,4 @@
-//*
+/*
  * =========================================================================
  *  PROYECTO:     MelodyPlay - Reproductor de Musica Android
  *  ARCHIVO:      MiniPlayerView.kt
