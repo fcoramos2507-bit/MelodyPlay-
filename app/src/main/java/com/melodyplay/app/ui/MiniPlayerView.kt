@@ -1,4 +1,4 @@
-/*
+//*
  * =========================================================================
  *  PROYECTO:     MelodyPlay - Reproductor de Musica Android
  *  ARCHIVO:      MiniPlayerView.kt
@@ -13,6 +13,7 @@ package com.melodyplay.app.ui
 import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
+import android.view.View
 import androidx.constraintlayout.widget.ConstraintLayout
 import com.bumptech.glide.Glide
 import com.melodyplay.app.R
@@ -43,5 +44,6 @@ class MiniPlayerView @JvmOverloads constructor(
         binding.btnToggle.setImageResource(
             if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play
         )
+        visibility = View.VISIBLE
     }
 }
