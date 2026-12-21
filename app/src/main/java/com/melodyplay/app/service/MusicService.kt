@@ -148,7 +148,7 @@ class MusicService : Service(), MediaPlayer.OnCompletionListener, MediaPlayer.On
     }
 
     private fun buildMediaButtonIntent(action: Long): PendingIntent {
-        val intent = Intent(android.media.AudioManager.ACTION_AUDIO_BROADCAST)
+        val intent = Intent(Intent.ACTION_MEDIA_BUTTON)
         return PendingIntent.getBroadcast(this, action.toInt(), intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
