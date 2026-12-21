@@ -1,3 +1,12 @@
+/*
+ * =========================================================================
+ *  PROYECTO:     MelodyPlay - Reproductor de Musica Android
+ *  ARCHIVO:      HomeFragment.kt
+ *  AUTOR:        jfcore
+ *  DESCRIPCION:  Pantalla de inicio con botones para abrir el explorador
+ *                de archivos y la seccion "Acerca de".
+ * =========================================================================
+ */
 package com.melodyplay.app.ui
 
 import android.os.Bundle
@@ -5,6 +14,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import com.melodyplay.app.MainActivity
 import com.melodyplay.app.R
 import com.melodyplay.app.databinding.FragmentHomeBinding
 
@@ -23,12 +33,12 @@ class HomeFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         binding.btnScanDevice.setOnClickListener {
             requireActivity().supportFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, LibraryFragment())
+                .replace(R.id.fragment_container, FileExplorerFragment())
                 .commit()
         }
         binding.btnScanSD.setOnClickListener {
             requireActivity().supportFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, LibraryFragment())
+                .replace(R.id.fragment_container, FileExplorerFragment())
                 .commit()
         }
         binding.btnAbout.setOnClickListener {
