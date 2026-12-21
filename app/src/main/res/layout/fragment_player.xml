@@ -2,16 +2,18 @@
 <!--
  * =========================================================================
  *  PROYECTO:     MelodyPlay - Reproductor de Musica Android
- *  AUTOR:        Jose Francisco Ramos Espinosa
- *  DESCRIPCION:  Layout del Reproductor completo. Portada, metadatos,
- *                letra sincronizada, barra de progreso, controles
- *                (shuffle/prev/play/next/repeat) y control de volumen.
+ *  ARCHIVO:      fragment_player.xml
+ *  AUTOR:        jfcore
+ *  DESCRIPCION:  Reproductor completo en modo oscuro con todos los controles:
+ *                flecha atras, anterior, play/pause, siguiente, shuffle,
+ *                repeat, barra de progreso, volumen y ecualizador.
  * =========================================================================
 -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/surface_default">
+    android:background="#121212"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -19,7 +21,7 @@
         android:orientation="vertical"
         android:padding="24dp">
 
-        <!-- Barra superior con boton atras y acceso al ecualizador -->
+        <!-- Encabezado con flecha atras y ecualizador -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -27,19 +29,25 @@
 
             <ImageButton
                 android:id="@+id/btnBack"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:padding="8dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/ic_arrow_back" />
+                android:src="@drawable/ic_arrow_back"
+                android:tint="#E6E1E5"
+                android:contentDescription="Regresar" />
 
             <View android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1" />
 
             <ImageButton
                 android:id="@+id/btnEqualizer"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:padding="8dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/ic_equalizer" />
+                android:src="@drawable/ic_equalizer"
+                android:tint="#E6E1E5"
+                android:contentDescription="Ecualizador" />
         </LinearLayout>
 
         <!-- Portada del album -->
@@ -50,18 +58,21 @@
             android:scaleType="centerCrop"
             android:layout_marginTop="16dp"
             android:background="@drawable/rounded_bg"
-            android:clipToOutline="true" />
+            android:clipToOutline="true"
+            android:src="@drawable/ic_music_note" />
 
-        <!-- Titulo de la cancion -->
+        <!-- Titulo -->
         <TextView
             android:id="@+id/tvTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textSize="22sp"
             android:textStyle="bold"
-            android:textColor="@color/on_surface"
+            android:textColor="#FFFFFF"
             android:gravity="center"
-            android:layout_marginTop="24dp" />
+            android:layout_marginTop="24dp"
+            android:maxLines="2"
+            android:ellipsize="end" />
 
         <!-- Artista -->
         <TextView
@@ -69,7 +80,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textSize="16sp"
-            android:textColor="@color/on_surface_variant"
+            android:textColor="#BB86FC"
             android:gravity="center" />
 
         <!-- Album -->
@@ -78,30 +89,32 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textSize="14sp"
-            android:textColor="@color/on_surface_variant"
+            android:textColor="#938F99"
             android:gravity="center" />
 
-        <!-- Letra sincronizada -->
+        <!-- Letra -->
         <TextView
             android:id="@+id/tvLyrics"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="♪"
+            android:text="♪ Sin letra disponible ♪"
             android:textSize="15sp"
             android:textStyle="italic"
-            android:textColor="@color/on_surface_variant"
+            android:textColor="#938F99"
             android:gravity="center"
             android:layout_marginTop="12dp"
             android:maxLines="2" />
 
-        <!-- Barra de progreso de la cancion -->
+        <!-- Barra de progreso -->
         <SeekBar
             android:id="@+id/seekBar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp" />
+            android:layout_marginTop="20dp"
+            android:progressTint="#BB86FC"
+            android:thumbTint="#BB86FC" />
 
-        <!-- Tiempos actual y total -->
+        <!-- Tiempos -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -113,7 +126,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="00:00"
-                android:textSize="12sp" />
+                android:textSize="12sp"
+                android:textColor="#938F99" />
 
             <View android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1" />
 
@@ -122,10 +136,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="00:00"
-                android:textSize="12sp" />
+                android:textSize="12sp"
+                android:textColor="#938F99" />
         </LinearLayout>
 
-        <!-- Fila de controles principales -->
+        <!-- Controles principales -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -137,42 +152,55 @@
                 android:id="@+id/btnShuffle"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
+                android:padding="8dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_shuffle"
-                android:alpha="0.5" />
+                android:tint="#938F99"
+                android:contentDescription="Aleatorio" />
 
             <ImageButton
                 android:id="@+id/btnPrevious"
                 android:layout_width="56dp"
                 android:layout_height="56dp"
+                android:padding="8dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/ic_skip_previous" />
+                android:src="@drawable/ic_skip_previous"
+                android:tint="#E6E1E5"
+                android:contentDescription="Anterior" />
 
             <ImageButton
                 android:id="@+id/btnPlay"
                 android:layout_width="72dp"
                 android:layout_height="72dp"
+                android:padding="16dp"
                 android:layout_marginHorizontal="16dp"
                 android:background="@drawable/circle_bg"
-                android:src="@drawable/ic_play" />
+                android:src="@drawable/ic_play"
+                android:tint="#FFFFFF"
+                android:contentDescription="Reproducir" />
 
             <ImageButton
                 android:id="@+id/btnNext"
                 android:layout_width="56dp"
                 android:layout_height="56dp"
+                android:padding="8dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/ic_skip_next" />
+                android:src="@drawable/ic_skip_next"
+                android:tint="#E6E1E5"
+                android:contentDescription="Siguiente" />
 
             <ImageButton
                 android:id="@+id/btnRepeat"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
+                android:padding="8dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_repeat"
-                android:alpha="0.5" />
+                android:tint="#938F99"
+                android:contentDescription="Repetir" />
         </LinearLayout>
 
-        <!-- Fila de control de volumen -->
+        <!-- Control de volumen -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -183,19 +211,23 @@
             <ImageView
                 android:layout_width="24dp"
                 android:layout_height="24dp"
-                android:src="@drawable/ic_volume_down" />
+                android:src="@drawable/ic_volume_down"
+                android:tint="#938F99" />
 
             <SeekBar
                 android:id="@+id/seekVolume"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginHorizontal="8dp" />
+                android:layout_marginHorizontal="8dp"
+                android:progressTint="#BB86FC"
+                android:thumbTint="#BB86FC" />
 
             <ImageView
                 android:layout_width="24dp"
                 android:layout_height="24dp"
-                android:src="@drawable/ic_volume_up" />
+                android:src="@drawable/ic_volume_up"
+                android:tint="#938F99" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>
