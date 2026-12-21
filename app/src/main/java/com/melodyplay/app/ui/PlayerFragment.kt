@@ -7,9 +7,8 @@
  *                anterior, siguiente, shuffle, repeat, barra de progreso,
  *                volumen, ecualizador y regreso al Home.
  * =========================================================================
- */
+*/
 package com.melodyplay.app.ui
-
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -21,141 +20,45 @@ import com.bumptech.glide.Glide
 import com.melodyplay.app.MainActivity
 import com.melodyplay.app.R
 import com.melodyplay.app.databinding.FragmentPlayerBinding
+import com.melodyplay.app.service.RepeatMode
 import com.melodyplay.app.viewmodel.MusicViewModel
 
 class PlayerFragment : Fragment() {
+    private var _b: FragmentPlayerBinding? = null
+    private val b get() = _b!!
+    private val vm: MusicViewModel by activityViewModels()
+    private var seeking = false
 
-    private var _binding: FragmentPlayerBinding? = null
-    private val binding get() = _binding!!
-    private val viewModel: MusicViewModel by activityViewModels()
-    private var isUserSeeking = false
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
-    ): View {
-        _binding = FragmentPlayerBinding.inflate(inflater, container, false)
-        return binding.root
-    }
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-
-        // Flecha atras -> Home
-        binding.btnBack.setOnClickListener {
-            (activity as MainActivity).replaceFragment(HomeFragment())
-        }
-
-        // Ecualizador
-        binding.btnEqualizer.setOnClickListener {
-            (activity as MainActivity).replaceFragment(EqualizerFragment())
-        }
-
-        // Play/Pause
-        binding.btnPlay.setOnClickListener {
-            viewModel.togglePlayPause()
-        }
-
-        // Anterior
-        binding.btnPrevious.setOnClickListener {
-            viewModel.playPrevious()
-        }
-
-        // Siguiente
-        binding.btnNext.setOnClickListener {
-            viewModel.playNext()
-        }
-
-        // Shuffle
-        binding.btnShuffle.setOnClickListener {
-            viewModel.toggleShuffle()
-        }
-
-        // Repeat
-        binding.btnRepeat.setOnClickListener {
-            viewModel.toggleRepeat()
-        }
-
-        // Barra de progreso
-        binding.seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {}
-            override fun onStartTrackingTouch(seekBar: SeekBar?) { isUserSeeking = true }
-            override fun onStopTrackingTouch(seekBar: SeekBar?) {
-                isUserSeeking = false
-                seekBar?.progress?.let { viewModel.seekTo(it.toLong() * 1000) }
-            }
+    override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View { _b = FragmentPlayerBinding.inflate(i, c, false); return b.root }
+    override fun onViewCreated(v: View, s: Bundle?) {
+        b.btnBack.setOnClickListener { (activity as MainActivity).replaceFragment(HomeFragment()) }
+        b.btnEqualizer.setOnClickListener { (activity as MainActivity).replaceFragment(EqualizerFragment()) }
+        b.btnPlay.setOnClickListener { vm.togglePlayPause() }
+        b.btnPrevious.setOnClickListener { vm.playPrevious() }
+        b.btnNext.setOnClickListener { vm.playNext() }
+        b.btnShuffle.setOnClickListener { vm.toggleShuffle() }
+        b.btnRepeat.setOnClickListener { vm.toggleRepeat() }
+        b.seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(s: SeekBar?, p: Int, u: Boolean) {}
+            override fun onStartTrackingTouch(s: SeekBar?) { seeking = true }
+            override fun onStopTrackingTouch(s: SeekBar?) { seeking = false; vm.seekTo((s?.progress ?: 0) * 1000L) }
         })
-
-        // Volumen
-        binding.seekVolume.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                if (fromUser) viewModel.setVolume(progress)
-            }
-            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
-            override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+        b.seekVolume.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(s: SeekBar?, p: Int, u: Boolean) { if (u) vm.setVolume(p) }
+            override fun onStartTrackingTouch(s: SeekBar?) {}
+            override fun onStopTrackingTouch(s: SeekBar?) {}
         })
-
-        // Observar cancion actual
-        viewModel.currentSong.observe(viewLifecycleOwner) { song ->
-            song ?: return@observe
-            binding.tvTitle.text = song.title
-            binding.tvArtist.text = song.artist
-            binding.tvAlbum.text = song.album
-
-            Glide.with(this)
-                .load(song.albumArtUri)
-                .placeholder(R.drawable.ic_music_note)
-                .into(binding.ivAlbumArt)
-
-            // Duracion total
-            if (song.duration > 0) {
-                binding.tvTotalTime.text = formatTime(song.duration)
-                binding.seekBar.max = (song.duration / 1000).toInt()
-            }
-        }
-
-        // Observar posicion (actualiza barra y tiempo)
-        viewModel.position.observe(viewLifecycleOwner) { positionMs ->
-            if (!isUserSeeking) {
-                binding.seekBar.progress = (positionMs / 1000).toInt()
-                binding.tvCurrentTime.text = formatTime(positionMs)
-            }
-        }
-
-        // Observar estado play/pause
-        viewModel.isPlaying.observe(viewLifecycleOwner) { isPlaying ->
-            binding.btnPlay.setImageResource(
-                if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play
-            )
-        }
-
-        // Observar volumen maximo
-        viewModel.maxVolume.observe(viewLifecycleOwner) { maxVol ->
-            binding.seekVolume.max = maxVol
-        }
-
-        // Observar volumen actual
-        viewModel.volume.observe(viewLifecycleOwner) { vol ->
-            binding.seekVolume.progress = vol
-        }
-
-        // Observar shuffle/repeat
-        viewModel.isShuffle.observe(viewLifecycleOwner) { shuffle ->
-            binding.btnShuffle.alpha = if (shuffle) 1f else 0.5f
-        }
-        viewModel.repeatMode.observe(viewLifecycleOwner) { mode ->
-            binding.btnRepeat.alpha = if (mode != null && mode != RepeatMode.OFF) 1f else 0.5f
-        }
+        vm.currentSong.observe(viewLifecycleOwner) { song -> song ?: return@observe
+            b.tvTitle.text = song.title; b.tvArtist.text = song.artist; b.tvAlbum.text = song.album
+            Glide.with(this).load(song.albumArtUri).placeholder(R.drawable.ic_music_note).into(b.ivAlbumArt) }
+        vm.duration.observe(viewLifecycleOwner) { d -> b.tvTotalTime.text = fmt(d); b.seekBar.max = (d / 1000).toInt() }
+        vm.position.observe(viewLifecycleOwner) { p -> if (!seeking) { b.seekBar.progress = (p / 1000).toInt(); b.tvCurrentTime.text = fmt(p) } }
+        vm.isPlaying.observe(viewLifecycleOwner) { p -> b.btnPlay.setImageResource(if (p) R.drawable.ic_pause else R.drawable.ic_play) }
+        vm.maxVolume.observe(viewLifecycleOwner) { b.seekVolume.max = it }
+        vm.volume.observe(viewLifecycleOwner) { b.seekVolume.progress = it }
+        vm.isShuffle.observe(viewLifecycleOwner) { b.btnShuffle.alpha = if (it) 1f else 0.5f }
+        vm.repeatMode.observe(viewLifecycleOwner) { b.btnRepeat.alpha = if (it != RepeatMode.OFF) 1f else 0.5f }
     }
-
-    private fun formatTime(ms: Long): String {
-        val totalSeconds = ms / 1000
-        val minutes = totalSeconds / 60
-        val seconds = totalSeconds % 60
-        return String.format("%02d:%02d", minutes, seconds)
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
-    }
+    private fun fmt(ms: Long): String = String.format("%02d:%02d", (ms / 60000) % 60, (ms / 1000) % 60)
+    override fun onDestroyView() { super.onDestroyView(); _b = null }
 }
