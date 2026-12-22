@@ -34,7 +34,7 @@ class MusicService : Service() {
         private val handler = Handler(Looper.getMainLooper())
         private val ticker = object : Runnable {
             override fun run() {
-                player?.let { if (it.isPlaying) position.postValue(it.currentPosition.toLong()) }
+                player?.let { if (it.isPlaying) position.value = it.currentPosition.toLong() }
                 handler.postDelayed(this, 500)
             }
         }
@@ -68,33 +68,33 @@ class MusicService : Service() {
                 try {
                     setDataSource(ctx, song.uri)
                     setOnPreparedListener { mp ->
-                        duration.postValue(mp.duration.toLong())
-                        mp.start(); isPlaying.postValue(true)
+                        duration.value = mp.duration.toLong()
+                        mp.start(); isPlaying.value = true
                         val am = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-                        maxVolume.postValue(am.getStreamMaxVolume(AudioManager.STREAM_MUSIC))
-                        volume.postValue(am.getStreamVolume(AudioManager.STREAM_MUSIC))
+                        maxVolume.value = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+                        volume.value = am.getStreamVolume(AudioManager.STREAM_MUSIC)
                         handler.removeCallbacks(ticker); handler.post(ticker)
                     }
                     setOnCompletionListener { onTrackComplete() }
                     prepareAsync()
                 } catch (e: Exception) { e.printStackTrace() }
             }
-            currentSong.postValue(song)
+            currentSong.value = song
         }
 
-        fun togglePlayPause() { player?.let { if (it.isPlaying) { it.pause(); isPlaying.postValue(false) } else { it.start(); isPlaying.postValue(true) } } }
+        fun togglePlayPause() { player?.let { if (it.isPlaying) { it.pause(); isPlaying.value = false } else { it.start(); isPlaying.value = true } } }
         fun seekTo(ms: Long) { player?.seekTo(ms.toInt()) }
-        fun setVolume(context: Context, v: Int) { (context.getSystemService(Context.AUDIO_SERVICE) as AudioManager).setStreamVolume(AudioManager.STREAM_MUSIC, v, 0); volume.postValue(v) }
+        fun setVolume(context: Context, v: Int) { (context.getSystemService(Context.AUDIO_SERVICE) as AudioManager).setStreamVolume(AudioManager.STREAM_MUSIC, v, 0); volume.value = v }
         fun next() { if (playlist.isEmpty()) return; index = if (isShuffle.value == true) playlist.indices.random() else (index + 1) % playlist.size; startPlayback() }
         fun previous() { if (playlist.isEmpty()) return; index = if (index - 1 < 0) playlist.size - 1 else index - 1; startPlayback() }
-        fun toggleShuffle() { isShuffle.postValue(!(isShuffle.value ?: false)) }
-        fun toggleRepeat() { repeatMode.postValue(when (repeatMode.value) { RepeatMode.OFF -> RepeatMode.ALL; RepeatMode.ALL -> RepeatMode.ONE; else -> RepeatMode.OFF }) }
+        fun toggleShuffle() { isShuffle.value = !(isShuffle.value ?: false) }
+        fun toggleRepeat() { repeatMode.value = when (repeatMode.value) { RepeatMode.OFF -> RepeatMode.ALL; RepeatMode.ALL -> RepeatMode.ONE; else -> RepeatMode.OFF } }
 
         private fun onTrackComplete() {
             when (repeatMode.value) {
                 RepeatMode.ONE -> { player?.seekTo(0); player?.start() }
                 RepeatMode.ALL -> next()
-                else -> if (index < playlist.size - 1) next() else isPlaying.postValue(false)
+                else -> if (index < playlist.size - 1) next() else isPlaying.value = false
             }
         }
 
