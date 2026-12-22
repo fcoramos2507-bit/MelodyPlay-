@@ -5,9 +5,7 @@
  *  AUTOR:        jfcore
  *  VERSION:      2.0
  *  DESCRIPCION:  Fragment del ecualizador de 5 bandas. Usa la API real de
- *                android.media.audiofx.Equalizer con sus metodos correctos:
- *                numberOfBands, getBandLevelRange, getCenterFreq,
- *                getBandLevel y setBandLevel.
+ *                android.media.audiofx.Equalizer con sus metodos correctos.
  * =========================================================================
  */
 package com.melodyplay.app.ui
@@ -17,7 +15,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.fragment.app.Fragment
@@ -49,7 +46,6 @@ class EqualizerFragment : Fragment() {
             (activity as MainActivity).replaceFragment(HomeFragment())
         }
 
-        // Inicializar el ecualizador de Android (sessionId 0 = sesion global)
         equalizer = Equalizer(0, 0)
         equalizer?.enabled = true
 
@@ -57,7 +53,6 @@ class EqualizerFragment : Fragment() {
         setupBands()
     }
 
-    /** Crea los chips de presets (Personalizado, Rock, Pop, Jazz, etc.). */
     private fun setupPresets() {
         binding.presetsContainer.removeAllViews()
         EqualizerPresets.PRESETS.forEach { (name, gains) ->
@@ -68,20 +63,17 @@ class EqualizerFragment : Fragment() {
                 setTextColor(0xFF121212.toInt())
                 textSize = 14f
             }
-            chip.setOnClickListener {
-                applyPreset(gains)
-            }
+            chip.setOnClickListener { applyPreset(gains) }
             binding.presetsContainer.addView(chip)
         }
     }
 
-    /** Crea los sliders de cada banda del ecualizador. */
     private fun setupBands() {
         val eq = equalizer ?: return
         binding.eqContainer.removeAllViews()
 
         val numBands = eq.numberOfBands
-        val range = eq.bandLevelRange  // ShortArray [min, max]
+        val range = eq.bandLevelRange
         val minLevel = range[0].toInt()
         val maxLevel = range[1].toInt()
 
@@ -113,18 +105,15 @@ class EqualizerFragment : Fragment() {
         }
     }
 
-    /** Aplica un preset (array de ganancias en dB) a todas las bandas. */
     private fun applyPreset(gains: ShortArray) {
         val eq = equalizer ?: return
-        val numBands = eq.numberOfBands.coerceAtMost(gains.size)
+        val numBands = eq.numberOfBands.toInt().coerceAtMost(gains.size)
         for (band in 0 until numBands) {
             eq.setBandLevel(band.toShort(), gains[band])
         }
-        // Refrescar los sliders
         setupBands()
     }
 
-    /** Formatea la frecuencia: 1000 -> "1 kHz", 14000 -> "14 kHz". */
     private fun formatFreq(hz: Int): String = when {
         hz >= 1000 -> "${hz / 1000} kHz"
         else -> "$hz Hz"
