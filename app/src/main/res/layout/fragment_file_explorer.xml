@@ -5,7 +5,7 @@
  *  ARCHIVO:      fragment_file_explorer.xml
  *  AUTOR:        jfcore
  *  DESCRIPCION:  Explorador de archivos en modo oscuro con navegacion por
- *                carpetas y seleccion de archivos de audio.
+ *                carpetas, ruta actual visible y titulo dinamico.
  * =========================================================================
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -26,6 +26,7 @@
         android:contentDescription="Regresar" />
 
     <TextView
+        android:id="@+id/tvTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Explorador de archivos"
@@ -40,10 +41,12 @@
         android:layout_height="wrap_content"
         android:text="/"
         android:textSize="12sp"
-        android:textColor="#938F99"
+        android:textColor="#BB86FC"
         android:layout_marginTop="4dp"
         android:maxLines="1"
-        android:ellipsize="start" />
+        android:ellipsize="start"
+        android:padding="8dp"
+        android:background="#1F1B24" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerView"
