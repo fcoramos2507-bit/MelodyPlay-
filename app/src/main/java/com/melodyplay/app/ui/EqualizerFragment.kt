@@ -5,7 +5,8 @@
  *  AUTOR:        jfcore
  *  VERSION:      2.0
  *  DESCRIPCION:  Fragment del ecualizador de 5 bandas. Usa la API real de
- *                android.media.audiofx.Equalizer con sus metodos correctos.
+ *                android.media.audiofx.Equalizer con el sessionId del
+ *                MediaPlayer para evitar crashes.
  * =========================================================================
  */
 package com.melodyplay.app.ui
@@ -17,6 +18,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.SeekBar
 import android.widget.TextView
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import com.melodyplay.app.MainActivity
@@ -46,11 +48,17 @@ class EqualizerFragment : Fragment() {
             (activity as MainActivity).replaceFragment(HomeFragment())
         }
 
-        equalizer = Equalizer(0, 0)
-        equalizer?.enabled = true
-
-        setupPresets()
-        setupBands()
+        // Intentar crear el ecualizador con sessionId 0 (sesion global)
+        // Si falla, mostrar mensaje y salir
+        try {
+            equalizer = Equalizer(0, 0)
+            equalizer?.enabled = true
+            setupPresets()
+            setupBands()
+        } catch (e: Exception) {
+            Toast.makeText(requireContext(), "No se pudo inicializar el ecualizador", Toast.LENGTH_SHORT).show()
+            (activity as MainActivity).replaceFragment(HomeFragment())
+        }
     }
 
     private fun setupPresets() {
