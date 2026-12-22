@@ -3,15 +3,16 @@
  *  PROYECTO:     MelodyPlay - Reproductor de Musica Android
  *  ARCHIVO:      FileExplorerFragment.kt
  *  AUTOR:        jfcore
+ *  VERSION:      2.0
  *  DESCRIPCION:  Explorador de archivos para navegar carpetas y seleccionar
- *                canciones manualmente (dispositivo y Micro SD).
+ *                canciones manualmente. Muestra la ruta actual y el tipo
+ *                de almacenamiento (dispositivo o SD).
  * =========================================================================
  */
 package com.melodyplay.app.ui
 
 import android.net.Uri
 import android.os.Bundle
-import android.os.Environment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -31,7 +32,19 @@ class FileExplorerFragment : Fragment() {
     private val binding get() = _binding!!
     private val viewModel: MusicViewModel by activityViewModels()
     private lateinit var adapter: FileExplorerAdapter
-    private var currentDir: File = Environment.getExternalStorageDirectory()
+    private var currentDir: File = File("/")
+    private var storageType: String = "Dispositivo"
+
+    companion object {
+        fun newInstance(rootDir: File, type: String): FileExplorerFragment {
+            return FileExplorerFragment().apply {
+                arguments = Bundle().apply {
+                    putString("rootPath", rootDir.absolutePath)
+                    putString("storageType", type)
+                }
+            }
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -43,6 +56,12 @@ class FileExplorerFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        // Recibir argumentos
+        val rootPath = arguments?.getString("rootPath") ?: "/"
+        storageType = arguments?.getString("storageType") ?: "Dispositivo"
+        currentDir = File(rootPath)
+
+        binding.tvTitle.text = "Explorador: $storageType"
         binding.btnBack.setOnClickListener {
             (activity as MainActivity).replaceFragment(HomeFragment())
         }
