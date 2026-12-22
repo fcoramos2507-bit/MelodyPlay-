@@ -2,18 +2,22 @@
  * =========================================================================
  *  PROYECTO:     MelodyPlay - Reproductor de Musica Android
  *  ARCHIVO:      EqualizerFragment.kt
- *  AUTOR:        Jose Francisco Ramos Espinosa
+ *  AUTOR:        jfcore
  *  VERSION:      2.0
- *  DESCRIPCION:  Fragment del ecualizador. Genera un slider por cada banda
- *                de frecuencia y botones para aplicar presets.
+ *  DESCRIPCION:  Fragment del ecualizador de 5 bandas. Usa la API real de
+ *                android.media.audiofx.Equalizer con sus metodos correctos:
+ *                numberOfBands, getBandLevelRange, getCenterFreq,
+ *                getBandLevel y setBandLevel.
  * =========================================================================
  */
 package com.melodyplay.app.ui
 
+import android.media.audiofx.Equalizer
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.fragment.app.Fragment
@@ -24,15 +28,12 @@ import com.melodyplay.app.data.EqualizerPresets
 import com.melodyplay.app.databinding.FragmentEqualizerBinding
 import com.melodyplay.app.viewmodel.MusicViewModel
 
-/** Ecualizador de 5 bandas con presets. */
 class EqualizerFragment : Fragment() {
 
     private var _binding: FragmentEqualizerBinding? = null
     private val binding get() = _binding!!
     private val viewModel: MusicViewModel by activityViewModels()
-
-    // Referencia a los sliders para poder actualizarlos al aplicar un preset
-    private val bandSeekBars = mutableListOf<SeekBar>()
+    private var equalizer: Equalizer? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -44,79 +45,94 @@ class EqualizerFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Volver al reproductor
         binding.btnBack.setOnClickListener {
-            (activity as MainActivity).replaceFragment(PlayerFragment())
+            (activity as MainActivity).replaceFragment(HomeFragment())
         }
 
-        // Datos del ecualizador del dispositivo
-        val numBands = viewModel.getEqualizerBands()
-        val range = viewModel.getBandLevelRange()
+        // Inicializar el ecualizador de Android (sessionId 0 = sesion global)
+        equalizer = Equalizer(0, 0)
+        equalizer?.enabled = true
 
-        // Crear un slider por cada banda de frecuencia
-        if (numBands > 0 && range != null) {
-            val min = range[0].toInt()
-            val max = range[1].toInt()
+        setupPresets()
+        setupBands()
+    }
 
-            for (i in 0 until numBands) {
-                val bandView = layoutInflater.inflate(R.layout.item_eq_band, binding.eqContainer, false)
-                val tvFreq = bandView.findViewById<TextView>(R.id.tvFreq)
-                val seekBar = bandView.findViewById<SeekBar>(R.id.seekBand)
-
-                // Frecuencia central de la banda
-                val freq = viewModel.getBandCenterFreq(i.toShort())
-                tvFreq.text = formatFreq(freq)
-
-                // Configurar rango y valor actual del slider
-                seekBar.max = max - min
-                seekBar.progress = viewModel.getBandLevel(i.toShort()).toInt() - min
-
-                // Al mover el slider, aplicar la ganancia a la banda
-                seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                    override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
-                        if (fromUser) viewModel.setEqualizerBand(i.toShort(), (progress + min).toShort())
-                    }
-                    override fun onStartTrackingTouch(sb: SeekBar?) {}
-                    override fun onStopTrackingTouch(sb: SeekBar?) {}
-                })
-
-                bandSeekBars.add(seekBar)
-                binding.eqContainer.addView(bandView)
-            }
-        }
-
-        // Crear un boton por cada preset
-        for ((name, levels) in EqualizerPresets.PRESETS) {
-            val tv = TextView(requireContext()).apply {
+    /** Crea los chips de presets (Personalizado, Rock, Pop, Jazz, etc.). */
+    private fun setupPresets() {
+        binding.presetsContainer.removeAllViews()
+        EqualizerPresets.PRESETS.forEach { (name, gains) ->
+            val chip = TextView(requireContext()).apply {
                 text = name
-                setPadding(24, 16, 24, 16)
+                setPadding(24, 12, 24, 12)
                 setBackgroundResource(R.drawable.preset_bg)
-                setTextColor(resources.getColor(R.color.on_surface, null))
+                setTextColor(0xFF121212.toInt())
+                textSize = 14f
             }
-            // Al tocar el preset, aplicar sus valores a todas las bandas
-            tv.setOnClickListener {
-                if (numBands > 0 && range != null) {
-                    val min = range[0].toInt()
-                    for (i in 0 until minOf(levels.size, numBands.toInt())) {
-                        val level = levels[i].toInt()
-                        viewModel.setEqualizerBand(i.toShort(), level.toShort())
-                        if (i < bandSeekBars.size) {
-                            bandSeekBars[i].progress = level - min
-                        }
-                    }
-                }
+            chip.setOnClickListener {
+                applyPreset(gains)
             }
-            binding.presetsContainer.addView(tv)
+            binding.presetsContainer.addView(chip)
         }
     }
 
-    /** Formatea la frecuencia en Hz o kHz. */
-    private fun formatFreq(hz: Int): String {
-        return if (hz >= 1000) "${hz / 1000} kHz" else "$hz Hz"
+    /** Crea los sliders de cada banda del ecualizador. */
+    private fun setupBands() {
+        val eq = equalizer ?: return
+        binding.eqContainer.removeAllViews()
+
+        val numBands = eq.numberOfBands
+        val range = eq.bandLevelRange  // ShortArray [min, max]
+        val minLevel = range[0].toInt()
+        val maxLevel = range[1].toInt()
+
+        for (band in 0 until numBands) {
+            val freqHz = eq.getCenterFreq(band.toShort()) / 1000
+            val currentLevel = eq.getBandLevel(band.toShort()).toInt()
+
+            val row = LayoutInflater.from(requireContext())
+                .inflate(R.layout.item_eq_band, binding.eqContainer, false)
+
+            val tvFreq = row.findViewById<TextView>(R.id.tvFreq)
+            val seekBand = row.findViewById<SeekBar>(R.id.seekBand)
+
+            tvFreq.text = formatFreq(freqHz)
+            seekBand.max = maxLevel - minLevel
+            seekBand.progress = currentLevel - minLevel
+
+            seekBand.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                    if (fromUser) {
+                        eq.setBandLevel(band.toShort(), (progress + minLevel).toShort())
+                    }
+                }
+                override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+                override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+            })
+
+            binding.eqContainer.addView(row)
+        }
+    }
+
+    /** Aplica un preset (array de ganancias en dB) a todas las bandas. */
+    private fun applyPreset(gains: ShortArray) {
+        val eq = equalizer ?: return
+        val numBands = eq.numberOfBands.coerceAtMost(gains.size)
+        for (band in 0 until numBands) {
+            eq.setBandLevel(band.toShort(), gains[band])
+        }
+        // Refrescar los sliders
+        setupBands()
+    }
+
+    /** Formatea la frecuencia: 1000 -> "1 kHz", 14000 -> "14 kHz". */
+    private fun formatFreq(hz: Int): String = when {
+        hz >= 1000 -> "${hz / 1000} kHz"
+        else -> "$hz Hz"
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
+        equalizer?.release()
         _binding = null
     }
 }
